@@ -8,6 +8,43 @@
     <script src="./script.js" defer></script>
 </head>
 <body>
+    <div class="container">
+        <h2>tic tac toe</h2>
+        <button class="play-game">play game</button>
+        
+        <div class="board">
+            <p></p>
+            <p></p>
+            <p></p>
+            <p></p>
+            <p></p>
+            <p></p>
+            <p></p>
+            <p></p>
+            <p></p>
+        </div>
+
+        <button class="reset-game">reset game</button>
+
+        <dialog id="new-game-modal">
+            <form action="submit">
+                <h2>Start a new game</h2>
+                <button class="close-modal">X</button>
+        
+                <div class="input-fields">
+                    <label for="p1Char">character for player 1:</label>
+                    <input type="text" id="p1Char" name="p1Char" required>
+
+                    <label for="p2Char">character for player 2:</label>
+                    <input type="text" id="p2Char" name="p2Char" required>
+                </div>
+        
+                <button class="start-game-button">start game</button>
+            </form>
+        
+        </dialog>
+    </div>
+
     
 </body>
 </html>
