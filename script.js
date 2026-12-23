@@ -1,5 +1,5 @@
 const Gameboard = (() => {
-    let isActive = true;
+    let isActive = false;
     let currentTurn = "player1";
     let numOpenTiles = 9;
     let player1char = "";
@@ -10,13 +10,6 @@ const Gameboard = (() => {
         ['', '', ''],
         ['', '', '']]
 
-    const setP1Char = function (character) {
-        player1char = character;
-    }
-
-    const setP2Char = function (character) {
-        player2char = character;
-    }
 
     const hasPlayerWon = function (character) {
         // check every row for a win
@@ -75,12 +68,15 @@ const Gameboard = (() => {
                 let hasPlayer2Won = hasPlayerWon(player2char);
 
                 if (hasPlayer1Won) {
+                    isActive = false;
                     return "Player 1 has won";
                 } else if (hasPlayer2Won) {
+                    isActive = false;
                     return "Player 2 has won";
                 }
 
                 if (numOpenTiles == 0) {
+                    isActive = false;
                     // if nobody's won and there are 0 open tiles then it's a draw
                     return "Tie"
                 }
@@ -90,7 +86,7 @@ const Gameboard = (() => {
         }
     }
 
-    const resetBoard = () => {
+    const resetBoard = function() {
         gameArray = [
             ['', '', ''],
             ['', '', ''],
@@ -99,6 +95,7 @@ const Gameboard = (() => {
         numOpenTiles = 9;
         p1Char = '';
         p2Char = '';
+        isActive = false;
     }
 
     const getState = function () {
@@ -109,7 +106,14 @@ const Gameboard = (() => {
         return currentTurn;
     }
 
-    return { setP1Char, setP2Char, addCharacter, resetBoard, getState, getTurn };
+    const startGame = function(p1Char, p2Char) {
+        resetBoard();
+        player1char = p1Char;
+        player2char = p2Char
+        isActive = true;
+    }
+
+    return { addCharacter, resetBoard, getState, getTurn, startGame };
 })();
 
 const displayController = function () {
@@ -118,7 +122,12 @@ const displayController = function () {
    
     boardTiles.forEach((tile) => {
         tile.addEventListener("click", () => {
-            tile.textContent = "X";
+            let isActive = Gameboard.getState();
+
+            if (isActive) {
+                tile.textContent = "X";
+            }
+            
         })
     })
 
@@ -140,8 +149,7 @@ const displayController = function () {
         const p1Char = data.p1Char;
         const p2Char = data.p2Char;
 
-        Gameboard.setP1Char(p1Char);
-        Gameboard.setP2Char(p2Char);
+        Gameboard.startGame(p1Char, p2Char);
 
         newGameModal.close();
         newGameForm.reset();
@@ -175,7 +183,10 @@ const newGameModal = document.querySelector("#new-game-modal");
 const newGameForm = newGameModal.querySelector("form");
 const closeModalButton = document.querySelector(".close-modal")
 const startGameButton = document.querySelector(".start-game-button");
-const reset
+const resetGameButton = document.querySelector(".reset-game-button");
+
 playGameButton.addEventListener("click", displayController.openGameCreationModal);
 closeModalButton.addEventListener("click", displayController.closeGameCreationModal);
 startGameButton.addEventListener("click", displayController.onStartGameButtonPressed);
+resetGameButton.addEventListener("click", displayController.onResetButtonPressed);
+
