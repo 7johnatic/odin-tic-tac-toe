@@ -10,19 +10,14 @@ const boardTiles = document.querySelectorAll(".board p");
 const status = document.querySelector(".status");
 
 // objects for controlling the game and display
-const Gameboard = (() => {
-    let isActive = false;
-    let currentTurn = "player1";
+const Gameboard = (function() {
     let numOpenTiles = 9;
-    let player1char = "";
-    let player2char = "";
-    
     let gameArray = [
         ['', '', ''],
         ['', '', ''],
         ['', '', '']]
 
-    const hasPlayerWon = function (character) {
+    function hasPlayerWon(character) {
         // check every row for a win
         for (r = 0; r < gameArray.length; r++) {
             if (gameArray[r][0] == character
@@ -35,9 +30,9 @@ const Gameboard = (() => {
 
         // check every column
         for (c = 0; c < gameArray[0].length; c++) {
-            if (gameArray[c][0] == character
-                && gameArray[c][1] == character
-                && gameArray[c][2] == character) {
+            if (gameArray[0][c] == character
+                && gameArray[1][c] == character
+                && gameArray[2][c] == character) {
 
                 return true;
             }
@@ -64,84 +59,40 @@ const Gameboard = (() => {
         return false;
     }
 
-    const addCharacter = (character, x_coord, y_coord) => {
+    function addCharacter (character, x_coord, y_coord) {
         const spot = gameArray[y_coord][x_coord];
 
         if (spot === '') {
             gameArray[y_coord][x_coord] = character
             numOpenTiles--;
-            console.log(gameArray);
-
-            // check for a win if numTiles >=3
-
-            if (numOpenTiles <= 6) {
-                let hasPlayer1Won = hasPlayerWon(player1char);
-                let hasPlayer2Won = hasPlayerWon(player2char);
-
-                if (hasPlayer1Won) {
-                    isActive = false;
-                    return "Player 1 has won";
-                } else if (hasPlayer2Won) {
-                    isActive = false;
-                    return "Player 2 has won";
-                }
-
-                if (numOpenTiles == 0) {
-                    isActive = false;
-                    // if nobody's won and there are 0 open tiles then it's a draw
-                    return "Tie"
-                }
-            }
+            return true;
         } else {
-            console.log("Can't place here, spot already taken");
+            return false;
         }
     }
 
-    const resetBoard = function() {
+    function resetBoard() {
         gameArray = [
             ['', '', ''],
             ['', '', ''],
             ['', '', '']]
 
         numOpenTiles = 9;
-        p1Char = '';
-        p2Char = '';
-        isActive = false;
     }
 
-    const getState = function() {
-        return isActive;
-    }
-
-    const getGameArray = function() {
+    function getGameArray() {
         return gameArray;
     }
 
-    const getTurn = function() {
-        return currentTurn;
+    function getNumOpenTiles() {
+        return numOpenTiles;
     }
 
-    const setTurn = function(player) {
-        currentTurn = player;
-    }
-
-    const startGame = function(p1Char, p2Char) {
-        resetBoard();
-        player1char = p1Char;
-        player2char = p2Char;
-        isActive = true;
-        status.textContent = `Currently Playing: ${currentTurn}`
-    }
-
-    const setStatus = function(text) {
-        status.textContent = text;
-    }
-
-    return { addCharacter, resetBoard, getState, getTurn, getGameArray, setTurn, startGame, setStatus };
+    return { hasPlayerWon, addCharacter, resetBoard, getGameArray, getNumOpenTiles };
 })();
 
-const displayController = function () {
-    const renderGameBoard = function () {
+const displayController = (function() {
+    function renderGameBoard() {
         const gameArray = Gameboard.getGameArray();
         const height = gameArray.length;
         const width = gameArray[0].length;
@@ -149,32 +100,106 @@ const displayController = function () {
         for (r = 0; r < height; r++) {
             for (c = 0; c < width; c++) {
                 tilesIndex = r * width + c;
-                console.log(tilesIndex)
                 boardTiles[tilesIndex].textContent = gameArray[r][c];
             }
         }
     }
 
     return { renderGameBoard };
-}();
+})();
+
+const game = (function () {
+    let isActive = false;
+    let player1;
+    let player2;
+    let currentPlayer;
+
+    const gameArray = Gameboard.getGameArray();
+    const height = gameArray.length;
+    const width = gameArray[0].length;
+
+    function onTilePressed(tileIndex) {
+        if (isActive == true) {
+            const y_coord = Math.trunc(tileIndex / 3);
+            const x_coord = tileIndex % 3;
+
+            const result = currentPlayer.playTurn(x_coord, y_coord);
+
+            if (result == true) {
+                displayController.renderGameBoard();
+
+                // check for a win for either player
+
+                const numOpenTiles = Gameboard.getNumOpenTiles();
+
+                if (numOpenTiles <= 6) {
+                    let hasPlayer1Won = Gameboard.hasPlayerWon(player1.getCharacter());
+                    let hasPlayer2Won = Gameboard.hasPlayerWon(player2.getCharacter());
+
+                    if (hasPlayer1Won) {
+                        isActive = false;
+                        return 1;
+
+                    } else if (hasPlayer2Won) {
+                        isActive = false;
+                        return 2;
+
+                    } else if (numOpenTiles == 0) {
+                        isActive = false;
+                        return 0;
+
+                    }
+                }
+
+                currentPlayer = currentPlayer == player1 ? player2 : player1;
+                status.textContent = `Currently Playing: ${currentPlayer.getCharacter()}`;
+            } else {
+                // add red flash to indicate that you can't go there cause somethings already there
+            }
+            
+        } else {
+            // add red flash or something to indicate the game isn't active
+        }
+    }
+
+    function startGame(p1, p2) {
+        Gameboard.resetBoard();
+        displayController.renderGameBoard();
+
+        player1 = p1;
+        player2 = p2;
+        isActive = true;
+        currentPlayer = player1;
+        status.textContent = `Currently Playing: ${currentPlayer.getCharacter()}`;
+    }
+
+    function resetGame() {
+        Gameboard.resetBoard();
+        displayController.renderGameBoard();
+
+        isActive = false;
+        status.textContent = "Currently Playing: ...";
+    }
+
+    return { onTilePressed, startGame, resetGame };
+})();
+
 
 function createPlayer(character) {
     const symbol = character;
 
-    const playTurn = function (x_coord, y_coord) {
+    function playTurn(x_coord, y_coord) {
         return Gameboard.addCharacter(character, x_coord, y_coord);
     }
 
-    const getCharacter = function() {
+    function getCharacter() {
         return character;
     }
 
     return { playTurn, getCharacter };
 }
 
-function onTilePressed(tile, character) {
-    tile.textContent = character;
-}
+
 
 function openGameCreationModal() {
     newGameModal.showModal();
@@ -194,33 +219,40 @@ function onStartGameButtonPressed() {
     const p1Char = data.p1Char;
     const p2Char = data.p2Char;
 
-    Gameboard.startGame(p1Char, p2Char);
+    const player1 = createPlayer(p1Char);
+    const player2 = createPlayer(p2Char);
+
+    game.startGame(player1, player2);
 
     newGameModal.close();
     newGameForm.reset();
 }
 
 function onResetButtonPressed() {
-    Gameboard.resetBoard();
-    boardTiles.forEach((tile) => {
-        tile.textContent = '';
-    })
+    game.resetGame();
 }
 
-playGameButton.addEventListener("click", displayController.openGameCreationModal);
-closeModalButton.addEventListener("click", displayController.closeGameCreationModal);
-resetGameButton.addEventListener("click", displayController.onResetButtonPressed);
+playGameButton.addEventListener("click", openGameCreationModal);
+closeModalButton.addEventListener("click", closeGameCreationModal);
+resetGameButton.addEventListener("click", onResetButtonPressed);
 
-boardTiles.forEach((tile) => {
+boardTiles.forEach((tile, index) => {
     tile.addEventListener("click", () => {
         
-        displayController.onTilePressed(tile)
+        const result = game.onTilePressed(index);
 
+        if (result == 1) {
+            status.textContent = "Player1 has won! Press play game to play again";
+        } else if (result == 2) {
+            status.textContent = "Player2 has won! Press play game to play again";
+        } else if (result == 0) {
+            status.textContent = "There's a tie! Press play game to play again"
+        }
     })
 })
 
 startGameButton.addEventListener("click", () => {
-    displayController.onStartGameButtonPressed();
+    onStartGameButtonPressed();
 });
 
 
