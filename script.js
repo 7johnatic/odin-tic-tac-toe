@@ -1,15 +1,26 @@
+// html elements
+const playGameButton = document.querySelector(".play-game");
+const newGameModal = document.querySelector("#new-game-modal");
+const newGameForm = newGameModal.querySelector("form");
+const closeModalButton = document.querySelector(".close-modal")
+const startGameButton = document.querySelector(".start-game-button");
+const resetGameButton = document.querySelector(".reset-game-button");
+const boardDisplay = document.querySelector(".board");
+const boardTiles = document.querySelectorAll(".board p");
+const status = document.querySelector(".status");
+
+// objects for controlling the game and display
 const Gameboard = (() => {
     let isActive = false;
     let currentTurn = "player1";
     let numOpenTiles = 9;
     let player1char = "";
     let player2char = "";
-
+    
     let gameArray = [
         ['', '', ''],
         ['', '', ''],
         ['', '', '']]
-
 
     const hasPlayerWon = function (character) {
         // check every row for a win
@@ -98,71 +109,53 @@ const Gameboard = (() => {
         isActive = false;
     }
 
-    const getState = function () {
+    const getState = function() {
         return isActive;
     }
 
-    const getTurn = function () {
+    const getGameArray = function() {
+        return gameArray;
+    }
+
+    const getTurn = function() {
         return currentTurn;
+    }
+
+    const setTurn = function(player) {
+        currentTurn = player;
     }
 
     const startGame = function(p1Char, p2Char) {
         resetBoard();
         player1char = p1Char;
-        player2char = p2Char
+        player2char = p2Char;
         isActive = true;
+        status.textContent = `Currently Playing: ${currentTurn}`
     }
 
-    return { addCharacter, resetBoard, getState, getTurn, startGame };
+    const setStatus = function(text) {
+        status.textContent = text;
+    }
+
+    return { addCharacter, resetBoard, getState, getTurn, getGameArray, setTurn, startGame, setStatus };
 })();
 
 const displayController = function () {
-    const boardDisplay = document.querySelector(".board");
-    const boardTiles = document.querySelectorAll(".board p");
-   
-    boardTiles.forEach((tile) => {
-        tile.addEventListener("click", () => {
-            let isActive = Gameboard.getState();
+    const renderGameBoard = function () {
+        const gameArray = Gameboard.getGameArray();
+        const height = gameArray.length;
+        const width = gameArray[0].length;
 
-            if (isActive) {
-                tile.textContent = "X";
+        for (r = 0; r < height; r++) {
+            for (c = 0; c < width; c++) {
+                tilesIndex = r * width + c;
+                console.log(tilesIndex)
+                boardTiles[tilesIndex].textContent = gameArray[r][c];
             }
-            
-        })
-    })
-
-    function openGameCreationModal() {
-        newGameModal.showModal();
+        }
     }
 
-    function closeGameCreationModal() {
-        event.preventDefault();
-        newGameModal.close();
-    }
-
-    function onStartGameButtonPressed() {
-        event.preventDefault();
-
-        const formData = new FormData(newGameForm);
-        const data = Object.fromEntries(formData);
-
-        const p1Char = data.p1Char;
-        const p2Char = data.p2Char;
-
-        Gameboard.startGame(p1Char, p2Char);
-
-        newGameModal.close();
-        newGameForm.reset();
-    }
-
-    function onResetButtonPressed() {
-        Gameboard.resetBoard();
-        boardTiles.forEach((tile) => {
-            tile.textContent = '';
-        })
-    }
-
-    return { openGameCreationModal, closeGameCreationModal, onStartGameButtonPressed, onResetButtonPressed };
+    return { renderGameBoard };
 }();
 
 function createPlayer(character) {
@@ -172,21 +165,62 @@ function createPlayer(character) {
         return Gameboard.addCharacter(character, x_coord, y_coord);
     }
 
-    return { playTurn };
+    const getCharacter = function() {
+        return character;
+    }
+
+    return { playTurn, getCharacter };
 }
 
-const player1 = createPlayer('X');
-const player2 = createPlayer('O');
+function onTilePressed(tile, character) {
+    tile.textContent = character;
+}
 
-const playGameButton = document.querySelector(".play-game");
-const newGameModal = document.querySelector("#new-game-modal");
-const newGameForm = newGameModal.querySelector("form");
-const closeModalButton = document.querySelector(".close-modal")
-const startGameButton = document.querySelector(".start-game-button");
-const resetGameButton = document.querySelector(".reset-game-button");
+function openGameCreationModal() {
+    newGameModal.showModal();
+}
+
+function closeGameCreationModal() {
+    event.preventDefault();
+    newGameModal.close();
+}
+
+function onStartGameButtonPressed() {
+    event.preventDefault();
+
+    const formData = new FormData(newGameForm);
+    const data = Object.fromEntries(formData);
+
+    const p1Char = data.p1Char;
+    const p2Char = data.p2Char;
+
+    Gameboard.startGame(p1Char, p2Char);
+
+    newGameModal.close();
+    newGameForm.reset();
+}
+
+function onResetButtonPressed() {
+    Gameboard.resetBoard();
+    boardTiles.forEach((tile) => {
+        tile.textContent = '';
+    })
+}
 
 playGameButton.addEventListener("click", displayController.openGameCreationModal);
 closeModalButton.addEventListener("click", displayController.closeGameCreationModal);
-startGameButton.addEventListener("click", displayController.onStartGameButtonPressed);
 resetGameButton.addEventListener("click", displayController.onResetButtonPressed);
+
+boardTiles.forEach((tile) => {
+    tile.addEventListener("click", () => {
+        
+        displayController.onTilePressed(tile)
+
+    })
+})
+
+startGameButton.addEventListener("click", () => {
+    displayController.onStartGameButtonPressed();
+});
+
 
