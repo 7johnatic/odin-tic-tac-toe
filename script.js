@@ -65,11 +65,17 @@ const Gameboard = (() => {
 
             if (numOpenTiles <= 6) {
                 let hasPlayer1Won = hasPlayerWon(player1char);
+                let hasPlayer2Won = hasPlayerWon(player2char);
 
                 if (hasPlayer1Won) {
                     return "Player 1 has won";
-                } else if (hasPlayerWon(player2char)) {
+                } else if (hasPlayer2Won) {
                     return "Player 2 has won";
+                }
+
+                if (numOpenTiles == 0) {
+                    // if nobody's won and there are 0 open tiles then it's a draw
+                    return "Tie"
                 }
             }
 
