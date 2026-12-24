@@ -1,5 +1,5 @@
 // html elements
-const playGameButton = document.querySelector(".play-game");
+const playGameButton = document.querySelector(".play-game-button");
 const newGameModal = document.querySelector("#new-game-modal");
 const newGameForm = newGameModal.querySelector("form");
 const closeModalButton = document.querySelector(".close-modal")
