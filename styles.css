@@ -27,7 +27,7 @@
     font-size: 50px;
 }
 
-.board p:hover {
+.board .hover-effect:hover {
     background-color: rgb(234, 226, 255);
 }
 

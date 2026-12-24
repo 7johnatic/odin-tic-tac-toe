@@ -105,7 +105,19 @@ const displayController = (function() {
         }
     }
 
-    return { renderGameBoard };
+    function toggleHoverEffects(state) {
+        if (state == "off") {
+            boardTiles.forEach((tile) => {
+                tile.classList.remove("hover-effect");
+            })
+        } else {
+            boardTiles.forEach((tile) => {
+                tile.classList.add("hover-effect");
+            })
+        }
+    }
+
+    return { renderGameBoard, toggleHoverEffects };
 })();
 
 const game = (function () {
@@ -165,6 +177,7 @@ const game = (function () {
     function startGame(p1, p2) {
         Gameboard.resetBoard();
         displayController.renderGameBoard();
+        displayController.toggleHoverEffects("on");
 
         player1 = p1;
         player2 = p2;
@@ -176,6 +189,7 @@ const game = (function () {
     function resetGame() {
         Gameboard.resetBoard();
         displayController.renderGameBoard();
+        displayController.toggleHoverEffects("off");
 
         isActive = false;
         status.textContent = "Currently Playing: ...";
@@ -240,6 +254,10 @@ boardTiles.forEach((tile, index) => {
     tile.addEventListener("click", () => {
         
         const result = game.onTilePressed(index);
+
+        if (result) {
+            displayController.toggleHoverEffects("off");
+        }
 
         if (result == 1) {
             status.textContent = "Player1 has won! Press play game to play again";
